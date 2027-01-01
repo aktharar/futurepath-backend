@@ -1,0 +1,30 @@
+{% extends "web/base.html" %}
+{% block title %}Find your direction{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="eyebrow">Your future, with a plan</span>
+    <h1>Find a path that feels like yours.</h1>
+    <p class="lead">Explore career possibilities and get the guidance you need to choose your next step.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:25px">
+      <a class="button" href="{% url 'register' %}">Create your free account</a>
+      <a class="button secondary" href="{% url 'careers' %}">Explore careers</a>
+      <a class="button secondary" href="{% url 'admin_portal_login' %}">Admin sign in</a>
+    </div>
+  </div>
+  <aside class="hero-card">
+    <span class="eyebrow">A good place to start</span>
+    <strong>Curiosity comes first.</strong>
+    <p>Browse real pathways at your pace. Your account keeps your profile, saved items, and guidance in one place.</p>
+    <a href="{% url 'register' %}">Create an account to start exploring →</a>
+  </aside>
+</section>
+<section class="section">
+  <div class="section-head"><div><span class="eyebrow">Explore FuturePath</span><h2>Make your next move</h2></div></div>
+  <div class="grid">
+    <article class="card"><span class="tag">01 · Discover</span><h3>Career paths</h3><p>Learn about roles, qualifications, and opportunities.</p><a href="{% url 'careers' %}">Browse careers →</a></article>
+    <article class="card"><span class="tag">02 · Plan</span><h3>Your next step</h3><p>Build your profile and keep your plans organized in one private space.</p><a href="{% url 'register' %}">Create an account →</a></article>
+    <article class="card"><span class="tag">03 · Get support</span><h3>Talk to a counsellor</h3><p>Find an approved counsellor to help think through your options.</p><a href="{% url 'counsellors' %}">Meet counsellors →</a></article>
+  </div>
+</section>
+{% endblock %}

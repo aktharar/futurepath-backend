@@ -1,0 +1,72 @@
+{% extends "web/base.html" %}
+{% block title %}Study path finder{% endblock %}
+{% block content %}
+<p><a href="{% url 'assessments' %}">← Back to career assessments</a></p>
+<header class="pagehead" style="margin-top:24px">
+  <span class="eyebrow">Career assessment</span>
+  <h1 style="font-size:42px;letter-spacing:-1.4px">Find a study path that fits you</h1>
+  <p>Choose an area that interests you and your current study stage. Compare course requirements, further-study routes, career scope, and indicative salary ranges.</p>
+</header>
+
+<section class="panel">
+  <form method="get">
+    <div class="pathway-form-grid">
+      <div>
+        <label for="{{ form.area.id_for_label }}">{{ form.area.label }}</label>
+        {{ form.area }}
+        {{ form.area.errors }}
+      </div>
+      <div>
+        <label for="{{ form.stage.id_for_label }}">{{ form.stage.label }}</label>
+        {{ form.stage }}
+        {{ form.stage.errors }}
+      </div>
+      <div>
+        <label for="{{ form.work_style.id_for_label }}">{{ form.work_style.label }}</label>
+        {{ form.work_style }}
+        {{ form.work_style.errors }}
+      </div>
+    </div>
+    <button class="button" type="submit">Show study paths</button>
+  </form>
+</section>
+
+{% if pathway_matches %}
+  {% for match in pathway_matches %}
+    <section class="panel section">
+      <span class="eyebrow">{% if forloop.first %}Strongest match to explore{% else %}Another option to compare{% endif %}</span>
+      <h2>{{ match.pathway.label }}</h2>
+      <h3>Career scope</h3>
+      <p>{{ match.pathway.scope }}</p>
+      <h3>Further-study options</h3>
+      <p>{{ match.pathway.higher_study }}</p>
+      <h3>Indicative early-career salary</h3>
+      <p>{{ match.pathway.salary }} for related entry-level roles in India.</p>
+      <p class="muted">Planning estimate only—not official, verified for every role, or guaranteed. Actual salaries vary by role, location, employer, qualifications, and experience. Confirm current figures before making decisions.</p>
+    </section>
+
+    <section class="section">
+    <div class="section-head">
+      <div><span class="eyebrow">Explore options</span><h2>Study routes in {{ match.pathway.label }}</h2></div>
+    </div>
+    <div class="grid">
+      {% for recommendation in match.recommendations %}
+        <article class="card">
+          <h3>{{ recommendation.course.name }}</h3>
+          <p><strong>Entry qualification:</strong> {{ recommendation.course.eligibility }}</p>
+          {% if recommendation.course.duration %}<p><strong>Typical duration:</strong> {{ recommendation.course.duration }}</p>{% endif %}
+          {% if recommendation.course.career_opportunities %}
+            <p><strong>Career scope:</strong></p>
+            <ul>{% for path in recommendation.course.career_opportunities %}<li>{{ path }}</li>{% endfor %}</ul>
+          {% endif %}
+          <a class="button secondary" href="{% url 'course_detail' recommendation.course.pk %}">Review course details</a>
+        </article>
+      {% empty %}
+        <p class="empty">There are no published course routes for this area yet. Check the course catalog or ask a counsellor for help.</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <p class="muted section">These are exploration suggestions, not a definitive test or a guarantee of admission, employment, or income. Compare official eligibility rules and speak with a trusted counsellor before deciding.</p>
+{% endif %}
+{% endblock %}

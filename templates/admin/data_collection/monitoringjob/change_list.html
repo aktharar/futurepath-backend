@@ -1,0 +1,20 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+  <div class="module">
+    <h2>Education data monitoring report</h2>
+    <table>
+      <tbody>
+        <tr><th>Total sources</th><td>{{ report.total_sources }}</td></tr>
+        <tr><th>Successful checks</th><td>{{ report.successful_checks }}</td></tr>
+        <tr><th>Failed checks</th><td>{{ report.failed_checks }}</td></tr>
+        <tr><th>New courses detected</th><td>{{ report.new_courses_detected }}</td></tr>
+        <tr><th>Changed courses detected</th><td>{{ report.changed_courses_detected }}</td></tr>
+        <tr><th>Pending approvals</th><td>{{ report.pending_approvals }}</td></tr>
+        <tr><th>Approved updates</th><td>{{ report.approved_updates }}</td></tr>
+        <tr><th>Rejected updates</th><td>{{ report.rejected_updates }}</td></tr>
+        <tr><th>Last successful monitoring</th><td>{{ report.last_success|default:"Not yet run" }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {{ block.super }}
+{% endblock %}

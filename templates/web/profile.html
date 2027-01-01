@@ -1,0 +1,20 @@
+{% extends "web/base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="auth-wrap" style="max-width:680px">
+  <section class="panel auth-panel">
+    <span class="eyebrow">Your account</span><h1>My profile</h1>
+    <p class="muted">{{ user.email }}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <h3>Personal details</h3>
+      {{ user_form.non_field_errors }}
+      {% for field in user_form %}<p>{{ field.label_tag }}{{ field }}{{ field.errors }}</p>{% endfor %}
+      <h3 style="margin-top:28px">Student details</h3>
+      {{ student_form.non_field_errors }}
+      {% for field in student_form %}<p>{{ field.label_tag }}{{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}{{ field.errors }}</p>{% endfor %}
+      <button class="button" type="submit">Save profile</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

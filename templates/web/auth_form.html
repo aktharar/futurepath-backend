@@ -1,0 +1,20 @@
+{% extends "web/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <section class="panel auth-panel">
+    <span class="eyebrow">FuturePath account</span>
+    <h1>{{ title }}</h1>
+    <p class="muted">{% if submit_label == "Log in" %}Sign in to pick up where you left off.{% else %}Create a student account to save your plans and explore your options.{% endif %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <p>{{ field.label_tag }}{{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text|safe }}</span>{% endif %}{{ field.errors }}</p>
+      {% endfor %}
+      <button class="button" type="submit">{{ submit_label }}</button>
+    </form>
+    <p class="muted" style="margin-top:20px">{{ alternate_text }} <a href="{% url alternate_url %}">{{ alternate_label }}</a></p>
+  </section>
+</div>
+{% endblock %}

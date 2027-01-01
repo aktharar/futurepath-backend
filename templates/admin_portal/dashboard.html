@@ -1,0 +1,129 @@
+{% extends "admin_portal/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">Operations overview</span>
+      <h1>Admin dashboard</h1>
+      <p>Manage FuturePath Kerala and review education information updates.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="button" href="{% url 'dashboard' %}">View student portal</a>
+      <a class="button" href="{% url 'admin:index' %}">Open full Django Admin</a>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Platform statistics">
+    <article class="stat"><span class="stat-label">Student profiles</span><strong>{{ stats.students }}</strong></article>
+    <article class="stat"><span class="stat-label">Published careers</span><strong>{{ stats.published_careers }}</strong></article>
+    <article class="stat"><span class="stat-label">Verified courses</span><strong>{{ stats.verified_courses }}</strong></article>
+    <article class="stat"><span class="stat-label">Published colleges</span><strong>{{ stats.published_colleges }}</strong></article>
+    <article class="stat"><span class="stat-label">Verified admissions</span><strong>{{ stats.verified_admissions }}</strong></article>
+    <article class="stat"><span class="stat-label">Active assessments</span><strong>{{ stats.active_assessments }}</strong></article>
+    <article class="stat"><span class="stat-label">Counsellors awaiting approval</span><strong>{{ stats.unapproved_counsellors }}</strong></article>
+    <article class="stat"><span class="stat-label">Requested bookings</span><strong>{{ stats.requested_bookings }}</strong></article>
+    <article class="stat"><span class="stat-label">Unread notifications</span><strong>{{ stats.unread_notifications }}</strong></article>
+    <article class="stat"><span class="stat-label">Pending education updates</span><strong>{{ stats.pending_updates }}</strong></article>
+    <article class="stat"><span class="stat-label">Failed monitoring jobs</span><strong>{{ stats.failed_jobs }}</strong></article>
+    <article class="stat"><span class="stat-label">Successful payments</span><strong>{{ stats.successful_payments }}</strong></article>
+  </section>
+
+  <div class="sections">
+    <section class="panel">
+      <h2>Recent education data updates</h2>
+      {% for candidate in recent_candidates %}
+        <div class="record">
+          <strong>{{ candidate.title }}</strong>
+          <small>{{ candidate.source.name }} · {{ candidate.detected_at|date:"M j, Y H:i" }} · {{ candidate.get_kind_display }}</small>
+          <span class="badge {% if candidate.status == 'rejected' %}failed{% endif %}">{{ candidate.get_status_display }}</span>
+        </div>
+      {% empty %}
+        <div class="empty">No education updates have been collected yet.</div>
+      {% endfor %}
+      <p><a href="{% url 'admin:data_collection_updatecandidate_changelist' %}">Review all education updates →</a></p>
+    </section>
+
+    <section class="panel">
+      <h2>Student portal content</h2>
+      <div class="quick-links">
+        <a href="{% url 'admin:accounts_user_changelist' %}">Manage users<span>Accounts and roles</span></a>
+        <a href="{% url 'admin:courses_course_changelist' %}">Manage courses<span>Catalogue and verification</span></a>
+        <a href="{% url 'admin:courses_courseeligibility_changelist' %}">Manage eligibility rules<span>Verified entry requirements</span></a>
+        <a href="{% url 'admin:courses_courseoffering_changelist' %}">Manage college offerings<span>Course availability by college</span></a>
+        <a href="{% url 'admin:courses_coursestream_changelist' %}">Manage course streams<span>Student course filters</span></a>
+        <a href="{% url 'admin:colleges_college_changelist' %}">Manage colleges<span>Directory records</span></a>
+        <a href="{% url 'admin:admissions_admission_changelist' %}">Manage admissions<span>Dates and exams</span></a>
+        <a href="{% url 'admin:courses_entranceexam_changelist' %}">Manage entrance exams<span>Exam details and publication</span></a>
+        <a href="{% url 'admin:careers_career_changelist' %}">Manage careers<span>Career information shown to students</span></a>
+        <a href="{% url 'admin:careers_careercategory_changelist' %}">Manage career categories<span>Career catalogue grouping</span></a>
+        <a href="{% url 'admin:courses_careercourse_changelist' %}">Manage career pathways<span>Courses linked to careers</span></a>
+        <a href="{% url 'admin:assessments_assessment_changelist' %}">Manage assessments<span>Student assessment content</span></a>
+        <a href="{% url 'admin:assessments_assessmentquestion_changelist' %}">Manage assessment questions<span>Questions and choices</span></a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Students and counselling</h2>
+      <div class="quick-links">
+        <a href="{% url 'admin:students_studentprofile_changelist' %}">Student profiles<span>Academic information and contact details</span></a>
+        <a href="{% url 'admin:students_studentsubjectmark_changelist' %}">Subject marks<span>Student-entered academic marks</span></a>
+        <a href="{% url 'admin:students_studentinterest_changelist' %}">Student interests<span>Career preferences</span></a>
+        <a href="{% url 'admin:students_guardianconsent_changelist' %}">Guardian consents<span>Consent records</span></a>
+        <a href="{% url 'admin:students_recommendation_changelist' %}">Recommendations<span>Student recommendation records</span></a>
+        <a href="{% url 'admin:students_saveditem_changelist' %}">Saved items<span>Student saved courses and careers</span></a>
+        <a href="{% url 'admin:counsellors_counsellorprofile_changelist' %}">Counsellors<span>Review and approve profiles</span></a>
+        <a href="{% url 'admin:bookings_availabilityslot_changelist' %}">Availability slots<span>Counsellor schedules</span></a>
+        <a href="{% url 'admin:bookings_booking_changelist' %}">Bookings<span>Review appointment requests</span></a>
+        <a href="{% url 'admin:assessments_assessmentattempt_changelist' %}">Assessment attempts<span>Read-only student responses</span></a>
+        <a href="{% url 'admin:assessments_assessmentanswer_changelist' %}">Assessment answers<span>Read-only response details</span></a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Notifications, payments, and chats</h2>
+      <div class="quick-links">
+        <a href="{% url 'admin:notifications_notification_changelist' %}">Notifications<span>View and send in-app messages</span></a>
+        <a href="{% url 'admin:payments_payment_changelist' %}">Payments<span>Read-only transaction records</span></a>
+        <a href="{% url 'admin:ai_guidance_chatsession_changelist' %}">Guidance chats<span>Read-only support history</span></a>
+        <a href="{% url 'admin:ai_guidance_chatmessage_changelist' %}">Chat messages<span>Read-only conversation records</span></a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Education data monitoring</h2>
+      <div class="quick-links">
+        <a href="{% url 'admin:data_collection_datasource_changelist' %}">Configure sources<span>Permission and collection rules</span></a>
+        <a href="{% url 'admin:data_collection_collecteddocument_changelist' %}">Collected documents<span>Read-only source records</span></a>
+        <a href="{% url 'admin:data_collection_updatecandidate_changelist' %}">Review education updates<span>Approve or reject proposed changes</span></a>
+        <a href="{% url 'admin:data_collection_coursechangehistory_changelist' %}">Course change history<span>Read-only approval audit</span></a>
+        <a href="{% url 'admin:data_collection_dataverification_changelist' %}">Verification decisions<span>Read-only reviewer audit</span></a>
+        <a href="{% url 'admin:data_collection_sourceverificationlog_changelist' %}">Source permission history<span>Read-only permission audit</span></a>
+        <a href="{% url 'admin:data_collection_monitoringjob_changelist' %}">Monitoring report<span>Job status and totals</span></a>
+      </div>
+    </section>
+  </div>
+
+  <div class="sections">
+    <section class="panel">
+      <h2>Recent monitoring jobs</h2>
+      {% for job in recent_jobs %}
+        <div class="record">
+          <strong>{{ job.source.name }}</strong>
+          <small>{{ job.created_at|date:"M j, Y H:i" }} · {{ job.pages_visited }} pages · {{ job.candidates_created }} candidates</small>
+          <span class="badge {% if job.status == 'failed' %}failed{% endif %}">{{ job.get_status_display }}</span>
+        </div>
+      {% empty %}
+        <div class="empty">No monitoring jobs have run.</div>
+      {% endfor %}
+    </section>
+    <section class="panel">
+      <h2>Last 7 days</h2>
+      <div class="report-grid">
+        <div class="report-item"><strong>{{ job_summary.succeeded|default:0 }}</strong><span>Successful</span></div>
+        <div class="report-item"><strong>{{ job_summary.failed|default:0 }}</strong><span>Failed</span></div>
+        <div class="report-item"><strong>{{ job_summary.blocked|default:0 }}</strong><span>Blocked by policy</span></div>
+      </div>
+      <p class="muted">Collected information remains unpublished until a reviewer approves it.</p>
+    </section>
+  </div>
+{% endblock %}

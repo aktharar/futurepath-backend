@@ -1,0 +1,83 @@
+{% extends "web/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<header class="pagehead">
+  <span class="eyebrow">Explore</span><h1 style="font-size:42px;letter-spacing:-1.4px">{{ title }}</h1>
+  <p>{{ intro }}</p>
+  {% if title == "Explore courses" %}
+    <p class="muted">Filter courses by Science, Commerce, or Humanities. Job paths are examples, not guarantees; verify eligibility, recognition, and admissions with the institution.</p>
+    <form class="catalog-filters" method="get">
+      <label class="sr-only" for="course-search">Search courses by name or keyword</label>
+      <input id="course-search" type="search" name="q" value="{{ search }}" placeholder="Course name, subject, or search Science / Commerce / Humanities">
+      <label class="sr-only" for="course-stream">Study stream</label>
+      <select id="course-stream" name="stream">
+        <option value="">All streams</option>
+        {% for code, label in stream_choices %}<option value="{{ code }}" {% if code == selected_stream %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="button" type="submit">Search</button>
+    </form>
+    {% if page_obj %}<p class="muted">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} courses</p>{% endif %}
+  {% endif %}
+  {% if title == "Explore colleges" %}
+    <p class="muted">Directory records are from the Government of India’s AISHE institution directory. Search by keyword or state; confirm details with the institution.</p>
+    <form class="catalog-filters" method="get">
+      <label class="sr-only" for="college-search">Search colleges by keyword</label>
+      <input id="college-search" type="search" name="q" value="{{ search }}" placeholder="Name, AISHE code, district, university, type or management">
+      <label class="sr-only" for="college-state">State</label>
+      <select id="college-state" name="state">
+        <option value="">All states and union territories</option>
+        {% for state in states %}<option value="{{ state }}" {% if state == selected_state %}selected{% endif %}>{{ state }}</option>{% endfor %}
+      </select>
+      <button class="button" type="submit">Search</button>
+    </form>
+    {% if page_obj %}<p class="muted">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} institutions</p>{% endif %}
+  {% endif %}
+  {% if title == "Career assessments" %}
+    <section class="panel section" style="margin-top:22px">
+      <span class="eyebrow">Study path finder</span>
+      <h2>Find a direction for your next studies</h2>
+      <p class="muted">Explore course options matched to your interests, with entry qualifications, further-study routes, career scope, and indicative early-career salary ranges.</p>
+      <a class="button" href="{% url 'pathway_assessment' %}">Start the study path finder</a>
+    </section>
+  {% endif %}
+</header>
+{% if items or title != "Career assessments" %}
+  <section class="grid">
+    {% for entry in items %}
+      <article class="card">
+        {% if entry.tag %}<span class="tag">{{ entry.tag|capfirst }}</span>{% endif %}
+        <h3>{{ entry.name }}</h3>
+        {% if entry.place %}<p class="muted">{{ entry.place }}</p>{% endif %}
+        {% if entry.code %}<p class="muted">AISHE code: {{ entry.code }}</p>{% endif %}
+        {% if entry.streams %}<p class="muted">Streams: {{ entry.streams|join:", " }}</p>{% endif %}
+        {% if entry.fee_range %}<p class="muted">Indicative fees: {{ entry.fee_range }}</p>{% endif %}
+        {% if entry.last_verified_at %}<p class="muted">Verified {{ entry.last_verified_at|date:"M j, Y" }}</p>{% endif %}
+        {% if entry.summary %}<p>{{ entry.summary|truncatewords:25 }}</p>{% endif %}
+        {% if entry.job_paths %}<p><strong>Typical path:</strong> {{ entry.job_paths.0 }}</p>{% endif %}
+        <a class="button secondary" href="{{ entry.url }}">View details</a>
+      </article>
+    {% empty %}
+      <div class="empty" style="grid-column:1/-1">
+        {% if title == "Explore colleges" %}
+          <h3>No colleges match your search</h3><p>Try a different name, AISHE code, or state.</p>
+        {% elif title == "Explore courses" %}
+          <h3>No courses match your search</h3><p>Try another keyword or choose a different stream.</p>
+        {% else %}
+          <h3>No listings yet</h3><p>There aren't any published listings here yet. Please check back soon.</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </section>
+{% endif %}
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+  <nav aria-label="{{ pagination_label }}" style="display:flex;justify-content:center;align-items:center;gap:14px;margin-top:28px">
+    {% if page_obj.has_previous %}
+      <a class="button secondary" href="?q={{ search|urlencode }}&state={{ selected_state|urlencode }}&stream={{ selected_stream|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
+    {% endif %}
+    <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="button secondary" href="?q={{ search|urlencode }}&state={{ selected_state|urlencode }}&stream={{ selected_stream|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
+    {% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

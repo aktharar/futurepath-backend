@@ -1,0 +1,30 @@
+{% extends "web/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'dashboard' %}">← My space</a></p>
+<header class="pagehead" style="margin-top:20px"><span class="eyebrow">Your FuturePath</span><h1 style="font-size:40px;letter-spacing:-1.3px">{{ title }}</h1></header>
+<section class="panel">
+  {% for record in records %}
+    <div class="row">
+      <div>
+        {% if section == "recommendations" %}
+          <strong>{{ record.career.name }}</strong><div class="muted">{{ record.rationale }}</div>
+        {% elif section == "saved" %}
+          <strong>{{ record.content_type.name|capfirst }}</strong><div class="muted">Saved item #{{ record.object_id }}</div>
+        {% elif section == "bookings" %}
+          <strong>{{ record.counsellor.user.get_full_name|default:record.counsellor.user.email }}</strong><div class="muted">{{ record.availability_slot.starts_at }} · {{ record.get_status_display }}</div>
+        {% elif section == "notifications" %}
+          <strong>{{ record.title }}</strong><div class="muted">{{ record.message }}</div>
+        {% elif section == "payments" %}
+          <strong>{{ record.get_purpose_display }}</strong><div class="muted">{{ record.amount }} {{ record.currency }} · {{ record.get_status_display }}</div>
+        {% elif section == "chats" %}
+          <strong>{{ record.title|default:"Career guidance chat" }}</strong><div class="muted">Updated {{ record.updated_at }}</div>
+        {% endif %}
+      </div>
+      {% if section == "recommendations" %}<span class="tag">{{ record.match_score }}% match</span>{% endif %}
+    </div>
+  {% empty %}
+    <div class="empty">{{ empty_message }}</div>
+  {% endfor %}
+</section>
+{% endblock %}

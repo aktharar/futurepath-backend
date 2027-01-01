@@ -1,0 +1,46 @@
+{% extends "web/base.html" %}
+{% block title %}My space{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <span class="eyebrow">Your FuturePath</span>
+  <h1 style="font-size:40px;letter-spacing:-1.3px">Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}.</h1>
+  <p>Your plans and next steps, all in one place.</p>
+</div>
+<div class="split">
+  <nav class="panel side-nav" aria-label="My space navigation">
+    <a href="{% url 'dashboard' %}">Overview</a>
+    <a href="{% url 'profile' %}">My profile</a>
+    <a href="{% url 'courses' %}">Explore courses</a>
+    <a href="{% url 'colleges' %}">Explore colleges</a>
+    <a href="{% url 'assessments' %}">Career assessments</a>
+    <a href="{% url 'student_records' 'recommendations' %}">Recommendations</a>
+    <a href="{% url 'student_records' 'saved' %}">Saved items</a>
+    <a href="{% url 'student_records' 'bookings' %}">Bookings</a>
+    <a href="{% url 'student_records' 'notifications' %}">Notifications</a>
+    <a href="{% url 'student_records' 'payments' %}">Payments</a>
+    <a href="{% url 'student_records' 'chats' %}">Guidance chats</a>
+  </nav>
+  <div>
+    <div class="stats">
+      <div class="stat"><span class="muted">Saved items</span><strong>{{ saved_count }}</strong></div>
+      <div class="stat"><span class="muted">Profile</span><strong>{% if student.is_profile_complete %}Ready{% else %}In progress{% endif %}</strong></div>
+      <div class="stat"><span class="muted">Account</span><strong>Student</strong></div>
+    </div>
+    {% if not student.is_profile_complete %}
+      <section class="panel section"><h3>Complete your profile</h3><p class="muted">Add a few details to make your FuturePath account more useful.</p><a class="button" href="{% url 'profile' %}">Update profile</a></section>
+    {% endif %}
+    <section class="panel section">
+      <div class="section-head"><div><span class="eyebrow">Your journey</span><h2>Recommendations</h2></div><a href="{% url 'student_records' 'recommendations' %}">View all →</a></div>
+      {% for item in recent_recommendations %}
+        <div class="row"><div><strong>{{ item.career.name }}</strong><div class="muted">{{ item.rationale|truncatewords:18 }}</div></div><span class="tag">{{ item.match_score }}% match</span></div>
+      {% empty %}<p class="empty">Career recommendations will appear here when available.</p>{% endfor %}
+    </section>
+    <section class="panel section">
+      <div class="section-head"><div><span class="eyebrow">Get guidance</span><h2>Upcoming bookings</h2></div><a href="{% url 'student_records' 'bookings' %}">View all →</a></div>
+      {% for booking in upcoming_bookings %}
+        <div class="row"><div><strong>{{ booking.counsellor.user.get_full_name|default:booking.counsellor.user.email }}</strong><div class="muted">{{ booking.availability_slot.starts_at }}</div></div><span class="tag">{{ booking.get_status_display }}</span></div>
+      {% empty %}<p class="empty">Your counselling bookings will show up here.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}
